@@ -1,0 +1,35 @@
+services:
+  ollama:
+    image: ollama-with-sidecar          # Custom image build từ Dockerfile.ollama
+    build:                            # Hoặc dùng build trực tiếp (comment image trên):
+       context: .
+       dockerfile: Dockerfile.ollama
+    container_name: ollama
+    ports:
+      - "11434:11434"                   # Ollama API
+      - "11435:11435"                   # FastAPI sidecar (system info)
+    volumes:
+      - ollama-data:/root/.ollama       # Persistent model storage
+    restart: unless-stopped
+    # NVIDIA GPU support
+#    deploy:
+#      resources:
+#        reservations:
+#          devices:
+#            - driver: nvidia
+#              count: all                # Dùng tất cả GPU. Đổi thành count: 1 nếu muốn giới hạn
+#              capabilities: [gpu]
+    # Biến môi trường cho Ollama
+    environment:
+      - OLLAMA_HOST=0.0.0.0             # Lắng nghe tất cả interfaces
+      - OLLAMA_KEEP_ALIVE=5m            # Giữ model trong RAM 5 phút sau khi dùng
+      # - OLLAMA_NUM_PARALLEL=2         # Số request song song (tùy RAM/VRAM)
+      # - OLLAMA_MAX_LOADED_MODELS=1    # Số model tải cùng lúc
+
+
+# =============================================================================
+# Thêm volume này vào phần volumes: ở cuối docker-staging.yml
+# =============================================================================
+
+volumes:
+  ollama-data:
